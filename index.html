@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1014" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Nitro Routine — Трекер ухода</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0f1014;
+      --surface: #1e1f22;
+      --card: #26282d;
+      --card-done: #1b2220;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f2f3f5;
+      --muted: #9aa1ad;
+      --nitro-1: #5865f2;
+      --nitro-2: #b845ed;
+      --nitro-3: #eb459e;
+      --bha: #00d2ff;
+      --retinal: #ffb800;
+      --rest: #23a55a;
+      --danger: #f23f43;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(118px + env(safe-area-inset-bottom));
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(88, 101, 242, 0.18), transparent 40%),
+        radial-gradient(circle at 90% 8%, rgba(235, 69, 158, 0.14), transparent 36%);
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--nitro-1), var(--nitro-2), var(--nitro-3));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(184, 69, 237, 0.35);
+      flex-shrink: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .app-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .nitro-badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--nitro-1), var(--nitro-2), var(--nitro-3));
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .live-clock {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .clock-time {
+      color: #d8dcff;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: rgba(88, 101, 242, 0.16);
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .streak-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 11px;
+      border-radius: 13px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #ffb800;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .icon-btn:active { transform: scale(0.93); }
+
+    /* Install Banner */
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, rgba(88,101,242,0.22), rgba(235,69,158,0.22));
+      border: 1px solid rgba(184, 69, 237, 0.45);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .install-banner.show { display: flex; }
+
+    .install-btn {
+      background: linear-gradient(90deg, var(--nitro-1), var(--nitro-3));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Nitro Animated Border Hero Card */
+    .nitro-frame {
+      position: relative;
+      padding: 2px;
+      border-radius: 22px;
+      background: linear-gradient(120deg, var(--nitro-1), var(--nitro-2), var(--nitro-3), var(--bha), var(--nitro-1));
+      background-size: 300% 300%;
+      animation: nitroShift 6s ease infinite;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 34px rgba(88, 101, 242, 0.18);
+    }
+
+    @keyframes nitroShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .hero-card {
+      background: #17181d;
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .day-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 210, 255, 0.14);
+      color: var(--bha);
+      border: 1px solid rgba(0, 210, 255, 0.3);
+    }
+
+    .day-pill.retinal {
+      background: rgba(255, 184, 0, 0.14);
+      color: var(--retinal);
+      border-color: rgba(255, 184, 0, 0.35);
+    }
+
+    .day-pill.rest {
+      background: rgba(35, 165, 90, 0.14);
+      color: #46d984;
+      border-color: rgba(35, 165, 90, 0.35);
+    }
+
+    .mode-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .hero-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 14px;
+      line-height: 1.4;
+    }
+
+    /* Cycle Strip */
+    .cycle-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .cycle-strip.len-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .cycle-day {
+      background: #22242a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .cycle-day.selected {
+      background: rgba(88, 101, 242, 0.16);
+      border-color: rgba(184, 69, 237, 0.75);
+      box-shadow: 0 0 14px rgba(184, 69, 237, 0.22);
+    }
+
+    .cycle-day-top {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+
+    .cycle-day.selected .cycle-day-top {
+      color: #fff;
+    }
+
+    .cycle-day-tag {
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.bha { background: var(--bha); }
+    .dot.retinal { background: var(--retinal); }
+    .dot.rest { background: var(--rest); }
+
+    .preview-notice {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 184, 0, 0.12);
+      border: 1px solid rgba(255, 184, 0, 0.3);
+      font-size: 12px;
+      color: #ffd666;
+    }
+
+    .preview-notice.show { display: flex; }
+
+    .back-today-btn {
+      background: rgba(255, 184, 0, 0.22);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Period Tabs */
+    .period-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 10px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(90deg, var(--nitro-1), #7856f3);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(88, 101, 242, 0.35);
+    }
+
+    .tab-count {
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Progress Bar */
+    .progress-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .progress-pct { color: #d6b4ff; font-variant-numeric: tabular-nums; }
+
+    .progress-track {
+      height: 8px;
+      background: #111216;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--nitro-1), var(--nitro-2), var(--nitro-3));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Step Cards */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      transition: border-color 0.2s, background 0.2s, opacity 0.2s;
+    }
+
+    .step-card.done {
+      background: var(--card-done);
+      border-color: rgba(35, 165, 90, 0.38);
+    }
+
+    .step-card.accent-bha { border-left: 4px solid var(--bha); }
+    .step-card.accent-retinal { border-left: 4px solid var(--retinal); }
+    .step-card.accent-rest { border-left: 4px solid var(--rest); }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .check-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 2px solid #595f6b;
+      background: #1a1b1f;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.18s;
+    }
+
+    .check-btn.checked {
+      background: var(--rest);
+      border-color: var(--rest);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(35, 165, 90, 0.45);
+    }
+
+    .check-btn.locked {
+      border-color: rgba(235, 69, 158, 0.55);
+    }
+
+    .step-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .step-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #b7c0cf;
+    }
+
+    .when-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(88, 101, 242, 0.18);
+      color: #c5cbff;
+      border: 1px solid rgba(88, 101, 242, 0.3);
+    }
+
+    .step-name {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      line-height: 1.25;
+    }
+
+    .step-card.done .step-name {
+      text-decoration: line-through;
+      color: #93a39b;
+    }
+
+    .step-desc {
+      font-size: 13.5px;
+      color: #c7ccd6;
+      line-height: 1.48;
+      margin: 0;
+    }
+
+    /* Large Timer Buttons (3x area, easy thumb target) */
+    .timers-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .timers-wrap.dual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .timer-btn {
+      width: 100%;
+      min-height: 58px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(88, 101, 242, 0.55);
+      background: linear-gradient(135deg, rgba(88, 101, 242, 0.24), rgba(184, 69, 237, 0.2));
+      color: #fff;
+      font-size: 15.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.2s, border-color 0.2s;
+    }
+
+    .timer-btn:active { transform: scale(0.97); }
+
+    .timer-btn.active-run {
+      border-color: var(--bha);
+      background: linear-gradient(135deg, rgba(0, 210, 255, 0.24), rgba(88, 101, 242, 0.28));
+      box-shadow: 0 0 18px rgba(0, 210, 255, 0.25);
+    }
+
+    @keyframes timerShake {
+      0%, 100% { transform: translateX(0) scale(1); }
+      15% { transform: translateX(-8px) scale(1.02); }
+      30% { transform: translateX(8px) scale(1.02); }
+      45% { transform: translateX(-6px) scale(1.01); }
+      60% { transform: translateX(6px) scale(1.01); }
+      75% { transform: translateX(-3px); }
+      90% { transform: translateX(3px); }
+    }
+
+    .timer-shake {
+      animation: timerShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      border-color: var(--nitro-3) !important;
+      background: rgba(235, 69, 158, 0.3) !important;
+      box-shadow: 0 0 22px rgba(235, 69, 158, 0.55) !important;
+    }
+
+    /* Floating Timer Dock */
+    .timer-dock {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(24, 25, 31, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(184, 69, 237, 0.55);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      z-index: 40;
+    }
+
+    .timer-dock.show { display: flex; }
+
+    .dock-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dock-info { min-width: 0; }
+
+    .dock-title {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dock-time {
+      font-size: 26px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #fff, #d6b4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .dock-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dock-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      color: #fff;
+      background: #2f323b;
+    }
+
+    .dock-btn.primary {
+      background: linear-gradient(90deg, var(--nitro-1), var(--nitro-2));
+    }
+
+    .dock-btn.danger {
+      background: rgba(242, 63, 67, 0.2);
+      color: #ff7a7d;
+    }
+
+    .dock-bar {
+      height: 5px;
+      background: #101115;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .dock-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--bha), var(--nitro-2), var(--nitro-3));
+      transition: width 0.3s linear;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-18px);
+      background: #1b1d24;
+      border: 1px solid rgba(235, 69, 158, 0.55);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 90;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal (Settings + Plan Editor) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #191a1f;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #111216;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-tab {
+      border: none;
+      border-radius: 9px;
+      padding: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .modal-tab.active {
+      background: var(--nitro-1);
+      color: #fff;
+    }
+
+    .section-block {
+      background: #22242a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 0 0 9px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      border: 1px solid var(--border);
+      background: #181a1f;
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .opt-btn.active {
+      border-color: var(--nitro-2);
+      background: rgba(184, 69, 237, 0.2);
+      color: #fff;
+    }
+
+    .full-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(90deg, var(--nitro-1), var(--nitro-2));
+      margin-top: 8px;
+    }
+
+    .full-btn.secondary {
+      background: #2e313a;
+    }
+
+    .full-btn.danger {
+      background: rgba(242, 63, 67, 0.18);
+      color: #ff7c7f;
+      border: 1px solid rgba(242, 63, 67, 0.35);
+    }
+
+    /* Editor form */
+    .field {
+      margin-bottom: 9px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: #14151a;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 10px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .field textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .editor-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #181a1f;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      margin-bottom: 7px;
+    }
+
+    .editor-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .editor-item-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .mini-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: #2f323c;
+    }
+
+    .mini-btn.del {
+      background: rgba(242, 63, 67, 0.22);
+      color: #ff8588;
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" fill="#fff"/>
+          </svg>
+        </div>
+        <div>
+          <div class="title-row">
+            <h1 class="app-title">Nitro Routine</h1>
+            <span class="nitro-badge">PRO</span>
+          </div>
+          <div class="live-clock">
+            <span id="liveDateText">Загрузка даты...</span>
+            <span id="liveClockTime" class="clock-time">--:--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="streak-pill" title="Серия закрытых дней">
+          <span>🔥</span>
+          <span id="streakVal">0</span>
+        </div>
+        <button class="icon-btn" id="openSettingsBtn" title="Настройки и редактор плана" aria-label="Настройки">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="installBanner" class="install-banner">
+      <span>Установи <b>Nitro Routine</b> как приложение на рабочий стол</span>
+      <button id="installBtn" class="install-btn">Установить</button>
+    </div>
+
+    <section class="nitro-frame">
+      <div class="hero-card">
+        <div class="hero-top">
+          <span id="heroDayPill" class="day-pill">День 1 из 4</span>
+          <span id="heroModeLabel" class="mode-label">Цикл: 4 дня (Старт)</span>
+        </div>
+        <h2 id="heroTitle" class="hero-title">Чистка пор (BHA)</h2>
+        <p id="heroSub" class="hero-sub">Paula's Choice 2% BHA — глубокое очищение пор</p>
+        <div id="cycleStrip" class="cycle-strip"></div>
+        <div id="previewNotice" class="preview-notice">
+          <span id="previewNoticeText">Просмотр будущего дня</span>
+          <button id="backTodayBtn" class="back-today-btn">К сегодня</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="period-tabs">
+      <button id="tabMorning" class="tab-btn">
+        <span>☀️ Утро</span>
+        <span id="countMorning" class="tab-count">0/2</span>
+      </button>
+      <button id="tabEvening" class="tab-btn">
+        <span>🌙 Вечер</span>
+        <span id="countEvening" class="tab-count">0/4</span>
+      </button>
+    </div>
+
+    <div class="progress-box">
+      <div class="progress-head">
+        <span id="progressLabel">Прогресс на сегодня</span>
+        <span id="progressPct" class="progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <main id="stepsList" class="steps-list"></main>
+  </div>
+
+  <!-- Floating Timer Dock -->
+  <div id="timerDock" class="timer-dock">
+    <div class="dock-top">
+      <div class="dock-info">
+        <div id="dockTitle" class="dock-title">Таймер</div>
+        <div id="dockTime" class="dock-time">01:00</div>
+      </div>
+      <div class="dock-controls">
+        <button id="dockPauseBtn" class="dock-btn primary">Пауза</button>
+        <button id="dockAddBtn" class="dock-btn">+30с</button>
+        <button id="dockStopBtn" class="dock-btn danger">✕</button>
+      </div>
+    </div>
+    <div class="dock-bar">
+      <div id="dockBarFill" class="dock-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- Settings & Plan Editor Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Настройки и прокачка</h3>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-mtab="cycle">Цикл и Память</button>
+        <button class="modal-tab" data-mtab="editor">Редактор плана</button>
+      </div>
+
+      <!-- Tab 1: Cycle & Memory -->
+      <div id="mtabCycle">
+        <div class="section-block">
+          <div class="section-label">Длина цикла</div>
+          <div class="btn-grid">
+            <button class="opt-btn" id="cycleLen4">4 дня (Старт)<br><small style="color:var(--muted)">BHA → Отд → Рет → Отд</small></button>
+            <button class="opt-btn" id="cycleLen3">3 дня (Про)<br><small style="color:var(--muted)">BHA → Рет → Отд</small></button>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-label">Какой день цикла сегодня?</div>
+          <div id="shiftDayGrid" class="btn-grid"></div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-label">Память и резервная копия</div>
+          <div id="memoryStats" style="font-size:13px; color:#c7ccd6; margin-bottom:10px; line-height:1.5;"></div>
+          <button id="exportBackupBtn" class="full-btn">💾 Скачать бэкап (.json)</button>
+          <button id="importBackupBtn" class="full-btn secondary">📂 Восстановить из бэкапа</button>
+          <input type="file" id="importFileInput" accept=".json" style="display:none" />
+          <button id="resetTodayBtn" class="full-btn danger">Сбросить галочки за сегодня</button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Built-in Plan Editor -->
+      <div id="mtabEditor" style="display:none;">
+        <div class="section-block">
+          <div class="field">
+            <label for="editorSectionSelect">Раздел для редактирования</label>
+            <select id="editorSectionSelect">
+              <option value="morning">☀️ Утро (ежедневно)</option>
+              <option value="evening_base">🌙 Вечер — База (ежедневно)</option>
+              <option value="evening_bha">💧 Вечер — Актив дня BHA</option>
+              <option value="evening_retinal">⚡ Вечер — Актив дня Ретиналь</option>
+              <option value="evening_final">🛡️ Вечер — Финал (ежедневно)</option>
+            </select>
+          </div>
+          <div id="editorStepsList"></div>
+          <button id="addNewStepBtn" class="full-btn">+ Добавить средство / этап</button>
+        </div>
+
+        <div id="stepFormBox" class="section-block" style="display:none;">
+          <div class="section-label" id="stepFormTitle">Редактировать этап</div>
+          <div class="field">
+            <label>Название средства</label>
+            <input type="text" id="fName" placeholder="Например: CeraVe Cleanser" />
+          </div>
+          <div class="field">
+            <label>Метка этапа</label>
+            <input type="text" id="fTag" placeholder="Например: Этап 1 • Очищение" />
+          </div>
+          <div class="field">
+            <label>Когда применять</label>
+            <input type="text" id="fWhen" placeholder="Например: Утром после пробуждения" />
+          </div>
+          <div class="field">
+            <label>Инструкция</label>
+            <textarea id="fDesc" placeholder="Кратко и понятно, как наносить..."></textarea>
+          </div>
+          <div class="field">
+            <label>Таймеры в секундах (через запятую, оставь пустым если не нужен)</label>
+            <input type="text" id="fTimers" placeholder="Например: 60 или 300, 600" />
+          </div>
+          <div class="btn-grid">
+            <button id="saveStepBtn" class="full-btn" style="margin-top:0;">Сохранить</button>
+            <button id="cancelStepBtn" class="full-btn secondary" style="margin-top:0;">Отмена</button>
+          </div>
+        </div>
+
+        <button id="resetPlanDefaultBtn" class="full-btn danger">Вернуть базовый план из 5 средств</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'nitro_routine_v2';
+
+    const CYCLE_DEFS = {
+      4: [
+        { type: 'bha', short: 'BHA', title: 'Чистка пор (BHA)', sub: "Paula's Choice 2% BHA — вычищает сальные пробки и чёрные точки" },
+        { type: 'rest', short: 'Отдых', title: 'День восстановления', sub: 'Без кислот и ретиналя — только очищение и увлажнение гелем' },
+        { type: 'retinal', short: 'Ретиналь', title: 'Рельеф и поры (Ретиналь)', sub: 'The Ordinary Retinal 0.2% — выравнивает текстуру и сужает поры' },
+        { type: 'rest', short: 'Отдых', title: 'День восстановления', sub: 'Без активов — даём коже спокойно восстановиться' }
+      ],
+      3: [
+        { type: 'bha', short: 'BHA', title: 'Чистка пор (BHA)', sub: "Paula's Choice 2% BHA — вычищает поры изнутри" },
+        { type: 'retinal', short: 'Ретиналь', title: 'Рельеф и поры (Ретиналь)', sub: 'The Ordinary Retinal 0.2% — уплотняет стенки пор и сглаживает рельеф' },
+        { type: 'rest', short: 'Отдых', title: 'День восстановления', sub: 'Без активов — восстановление барьера кожи' }
+      ]
+    };
+
+    function createDefaultPlan() {
+      return {
+        morning: [
+          {
+            id: 'm_cerave',
+            name: 'CeraVe Blemish Control Cleanser',
+            tag: 'Этап 1 • Умывание',
+            when: 'Утром после пробуждения',
+            desc: 'Намочите лицо тёплой или прохладной водой, вспеньте гель в мокрых ладонях и мягко массируйте влажную кожу ровно 60 секунд. Тщательно смойте водой и промокните чистым полотенцем.',
+            timers: [60]
+          },
+          {
+            id: 'm_boj',
+            name: 'Beauty of Joseon Red Bean Water Gel',
+            tag: 'Этап 2 • Увлажнение',
+            when: 'Сразу после умывания утром',
+            desc: 'Нанесите гель тонким слоем на чистую кожу и распределите до впитывания — уберёт жирный блеск на день и не даст коже пересохнуть.',
+            timers: []
+          }
+        ],
+        evening_base: [
+          {
+            id: 'e_anua',
+            name: 'Anua Heartleaf Cleansing Oil',
+            tag: 'Этап 1 • Масло',
+            when: 'Вечером (за 40–60 мин до сна)',
+            desc: '1–2 нажатия на СУХОЕ лицо сухими руками. Массируйте 1:30 (упор на нос и поры), затем смочите руки водой, помассируйте 20 сек до белого молочка и тщательно смойте.',
+            timers: [90]
+          },
+          {
+            id: 'e_cerave',
+            name: 'CeraVe Blemish Control Cleanser',
+            tag: 'Этап 2 • Гель',
+            when: 'Сразу после масла Anua',
+            desc: 'Нанесите на ВЛАЖНУЮ кожу лица, вспеньте в руках и массируйте 60 секунд, чтобы полностью смыть остатки масла. Смойте водой и промокните лицо полотенцем насухо.',
+            timers: [60]
+          }
+        ],
+        evening_bha: [
+          {
+            id: 'e_bha',
+            name: "Paula's Choice 2% BHA Liquid Exfoliant",
+            tag: 'Этап 3 • Актив BHA',
+            when: 'Вечером на сухую кожу',
+            accent: 'bha',
+            desc: 'На сухую кожу после умывания нанесите 3–4 капли пальцами (не ватным диском), избегая области вокруг глаз. Не смывайте — выдержите паузу 5 минут перед гелем.',
+            timers: [300]
+          }
+        ],
+        evening_retinal: [
+          {
+            id: 'e_retinal',
+            name: 'The Ordinary Retinal 0.2% Emulsion',
+            tag: 'Этап 3 • Актив Ретиналь',
+            when: 'Минимум за 30–60 мин до сна',
+            accent: 'retinal',
+            desc: 'Строго на ПОЛНОСТЬЮ сухую кожу: выдавите каплю с горошину и распределите тонким слоем, избегая глаз и губ (эмульсия жёлтая, дайте ей впитаться до подушки). Пауза 5–10 минут.',
+            timers: [300, 600]
+          }
+        ],
+        evening_final: [
+          {
+            id: 'e_boj',
+            name: 'Beauty of Joseon Red Bean Water Gel',
+            tag: 'Финал • Гель',
+            when: 'Перед сном (после паузы актива)',
+            desc: 'Нанесите тонким слоем поверх (после впитывания BHA/Ретиналя или сразу после CeraVe в день отдыха), чтобы закрыть уход и восстановить влагу.',
+            timers: []
+          }
+        ]
+      };
+    }
+
+    // Local Date Helpers (no UTC drift!)
+    function getLocalDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDaysKey(key, days) {
+      const dt = parseDateKey(key);
+      dt.setDate(dt.getDate() + days);
+      return getLocalDateKey(dt);
+    }
+
+    function diffDays(startKey, endKey) {
+      const a = parseDateKey(startKey);
+      const b = parseDateKey(endKey);
+      return Math.round((b - a) / 86400000);
+    }
+
+    function formatClock(date) {
+      return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function formatDateHuman(date) {
+      return date.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
+    }
+
+    function formatDuration(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function detectAutoPeriod(date = new Date()) {
+      const h = date.getHours();
+      return (h >= 4 && h < 16) ? 'morning' : 'evening';
+    }
+
+    // Load & Save State
+    function loadState() {
+      const todayKey = getLocalDateKey();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.plan) parsed.plan = createDefaultPlan();
+          if (!parsed.progress) parsed.progress = {};
+          if (!parsed.startDate) parsed.startDate = todayKey;
+          if (parsed.cycleLength !== 3 && parsed.cycleLength !== 4) parsed.cycleLength = 4;
+          return parsed;
+        }
+      } catch (e) {}
+      return {
+        startDate: todayKey,
+        cycleLength: 4,
+        progress: {},
+        plan: createDefaultPlan()
+      };
+    }
+
+    let state = loadState();
+    let todayKey = getLocalDateKey();
+    let selectedDateKey = todayKey;
+    let activePeriod = detectAutoPeriod();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getCycleIndex(dateKey) {
+      const diff = diffDays(state.startDate, dateKey);
+      const len = state.cycleLength;
+      return ((diff % len) + len) % len;
+    }
+
+    function getCycleInfo(dateKey) {
+      return CYCLE_DEFS[state.cycleLength][getCycleIndex(dateKey)];
+    }
+
+    function getStepsFor(dateKey, period) {
+      if (period === 'morning') {
+        return state.plan.morning || [];
+      }
+      const cInfo = getCycleInfo(dateKey);
+      const base = state.plan.evening_base || [];
+      let mid = [];
+      if (cInfo.type === 'bha') {
+        mid = state.plan.evening_bha || [];
+      } else if (cInfo.type === 'retinal') {
+        mid = state.plan.evening_retinal || [];
+      } else {
+        mid = [{
+          id: 'e_rest_info',
+          isInfoOnly: true,
+          name: 'День восстановления',
+          tag: 'Актив • Отдых',
+          when: 'Без кислот и ретиналя',
+          accent: 'rest',
+          desc: 'Сегодня пропускаем BHA и Ретиналь — сразу после умывания закрываем кожу увлажняющим гелем.',
+          timers: []
+        }];
+      }
+      const fin = state.plan.evening_final || [];
+      return [...base, ...mid, ...fin];
+    }
+
+    function getDoneIds(dateKey, period) {
+      return (state.progress[dateKey] && state.progress[dateKey][period]) || [];
+    }
+
+    function isPeriodDone(dateKey, period) {
+      const steps = getStepsFor(dateKey, period).filter(s => !s.isInfoOnly);
+      if (!steps.length) return false;
+      const done = getDoneIds(dateKey, period);
+      return steps.every(s => done.includes(s.id));
+    }
+
+    function calcStreak() {
+      let streak = 0;
+      let cursor = todayKey;
+      // Count today if at least evening or both done, else check from yesterday
+      const doneOn = (dk) => isPeriodDone(dk, 'morning') || isPeriodDone(dk, 'evening');
+      if (!doneOn(cursor)) {
+        cursor = addDaysKey(cursor, -1);
+      }
+      while (doneOn(cursor) && streak < 999) {
+        streak++;
+        cursor = addDaysKey(cursor, -1);
+      }
+      return streak;
+    }
+
+    // Timer Guard & Real-Clock Timer Engine
+    const timerGuards = {}; // key => { started: bool, taps: number }
+    function getGuard(dateKey, period, stepId) {
+      const k = `${dateKey}|${period}|${stepId}`;
+      if (!timerGuards[k]) timerGuards[k] = { started: false, taps: 0 };
+      return timerGuards[k];
+    }
+
+    let activeTimer = null; // { dateKey, period, stepId, title, totalSec, remainingSec, endTime, paused }
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + i * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.38);
+        });
+      } catch (e) {}
+      if (navigator.vibrate) {
+        navigator.vibrate([180, 90, 180, 90, 260]);
+      }
+    }
+
+    function startTimer(dateKey, period, stepId, title, seconds) {
+      const guard = getGuard(dateKey, period, stepId);
+      guard.started = true;
+      guard.taps += 1;
+
+      if (guard.taps === 3) {
+        showToast('Ручная галочка разблокирована 🔓');
+      }
+
+      activeTimer = {
+        dateKey,
+        period,
+        stepId,
+        title,
+        totalSec: seconds,
+        remainingSec: seconds,
+        endTime: Date.now() + seconds * 1000,
+        paused: false
+      };
+      updateTimerDock();
+      renderSteps();
+    }
+
+    function tickTimer() {
+      if (!activeTimer || activeTimer.paused) return;
+      const rem = Math.ceil((activeTimer.endTime - Date.now()) / 1000);
+      if (rem <= 0) {
+        const finished = activeTimer;
+        activeTimer = null;
+        updateTimerDock();
+        playChime();
+        completeStepAndPrevious(finished.dateKey, finished.period, finished.stepId);
+      } else {
+        activeTimer.remainingSec = rem;
+        updateTimerDock();
+      }
+    }
+
+    function updateTimerDock() {
+      const dock = document.getElementById('timerDock');
+      if (!activeTimer) {
+        dock.classList.remove('show');
+        return;
+      }
+      dock.classList.add('show');
+      document.getElementById('dockTitle').textContent = activeTimer.title;
+      document.getElementById('dockTime').textContent = formatDuration(activeTimer.remainingSec);
+      document.getElementById('dockPauseBtn').textContent = activeTimer.paused ? 'Старт' : 'Пауза';
+      const pct = Math.max(0, Math.min(100, (activeTimer.remainingSec / activeTimer.totalSec) * 100));
+      document.getElementById('dockBarFill').style.width = `${pct}%`;
+    }
+
+    document.getElementById('dockPauseBtn').addEventListener('click', () => {
+      if (!activeTimer) return;
+      if (activeTimer.paused) {
+        activeTimer.paused = false;
+        activeTimer.endTime = Date.now() + activeTimer.remainingSec * 1000;
+      } else {
+        activeTimer.paused = true;
+        activeTimer.remainingSec = Math.max(1, Math.ceil((activeTimer.endTime - Date.now()) / 1000));
+      }
+      updateTimerDock();
+    });
+
+    document.getElementById('dockAddBtn').addEventListener('click', () => {
+      if (!activeTimer) return;
+      activeTimer.totalSec += 30;
+      activeTimer.remainingSec += 30;
+      if (!activeTimer.paused) {
+        activeTimer.endTime += 30000;
+      }
+      updateTimerDock();
+    });
+
+    document.getElementById('dockStopBtn').addEventListener('click', () => {
+      activeTimer = null;
+      updateTimerDock();
+      renderSteps();
+    });
+
+    function completeStepAndPrevious(dateKey, period, stepId) {
+      if (!state.progress[dateKey]) state.progress[dateKey] = { morning: [], evening: [] };
+      const list = state.progress[dateKey][period];
+      const steps = getStepsFor(dateKey, period).filter(s => !s.isInfoOnly);
+      const targetIdx = steps.findIndex(s => s.id === stepId);
+      if (targetIdx === -1) return;
+
+      const wasDone = isPeriodDone(dateKey, period);
+      let added = 0;
+      for (let i = 0; i <= targetIdx; i++) {
+        if (!list.includes(steps[i].id)) {
+          list.push(steps[i].id);
+          added++;
+        }
+      }
+      saveState();
+      renderAll();
+
+      if (!wasDone && isPeriodDone(dateKey, period)) {
+        launchConfetti();
+        showToast(period === 'morning' ? 'Утренний уход завершён! ✨' : 'Вечерний уход завершён! 🌙');
+      } else if (added > 1) {
+        showToast('Таймер завершён — этот и предыдущие этапы отмечены ✅');
+      } else {
+        showToast('Этап завершён ✅');
+      }
+    }
+
+    function toggleStepCheck(dateKey, period, step, cardEl) {
+      if (!state.progress[dateKey]) state.progress[dateKey] = { morning: [], evening: [] };
+      const list = state.progress[dateKey][period];
+      const isChecked = list.includes(step.id);
+
+      if (isChecked) {
+        state.progress[dateKey][period] = list.filter(id => id !== step.id);
+        saveState();
+        renderAll();
+        return;
+      }
+
+      // Smart guard for steps with timers
+      if (step.timers && step.timers.length > 0) {
+        const guard = getGuard(dateKey, period, step.id);
+        if (!guard.started && guard.taps < 3) {
+          const btns = cardEl.querySelectorAll('.timer-btn');
+          btns.forEach(b => {
+            b.classList.remove('timer-shake');
+            void b.offsetWidth;
+            b.classList.add('timer-shake');
+          });
+          if (navigator.vibrate) navigator.vibrate(70);
+          showToast('Сначала запусти таймер (или нажми по нему 3 раза для пропуска)');
+          return;
+        }
+      }
+
+      const wasDone = isPeriodDone(dateKey, period);
+      list.push(step.id);
+      saveState();
+      renderAll();
+      if (!wasDone && isPeriodDone(dateKey, period)) {
+        launchConfetti();
+        showToast(period === 'morning' ? 'Утренний уход завершён! ✨' : 'Вечерний уход завершён! 🌙');
+      }
+    }
+
+    // Toast helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // Confetti Burst
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#5865F2', '#B845ED', '#EB459E', '#00D2FF', '#FFB800', '#23A55A'];
+      const parts = Array.from({ length: 65 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 14,
+        vy: (Math.random() - 0.85) * 15,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1
+      }));
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        parts.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.life -= 0.018;
+          if (p.life > 0) {
+            alive = true;
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.6);
+          }
+        });
+        if (alive) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // Rendering
+    function renderHeaderClock() {
+      const now = new Date();
+      const freshKey = getLocalDateKey(now);
+      if (freshKey !== todayKey) {
+        // Midnight rollover!
+        const wasViewingToday = (selectedDateKey === todayKey);
+        todayKey = freshKey;
+        if (wasViewingToday) {
+          selectedDateKey = todayKey;
+          activePeriod = detectAutoPeriod(now);
+        }
+        renderAll();
+      }
+      document.getElementById('liveDateText').textContent = `Сегодня, ${formatDateHuman(now)}`;
+      document.getElementById('liveClockTime').textContent = formatClock(now);
+    }
+
+    function renderHero() {
+      const idx = getCycleIndex(selectedDateKey);
+      const info = getCycleInfo(selectedDateKey);
+
+      const pill = document.getElementById('heroDayPill');
+      pill.textContent = `День ${idx + 1} из ${state.cycleLength}`;
+      pill.className = `day-pill ${info.type}`;
+
+      document.getElementById('heroModeLabel').textContent =
+        state.cycleLength === 4 ? 'Цикл: 4 дня (Старт)' : 'Цикл: 3 дня (Про)';
+      document.getElementById('heroTitle').textContent = info.title;
+      document.getElementById('heroSub').textContent = info.sub;
+
+      const strip = document.getElementById('cycleStrip');
+      strip.className = `cycle-strip ${state.cycleLength === 3 ? 'len-3' : ''}`;
+      strip.innerHTML = '';
+
+      const labels = ['Сегодня', 'Завтра', '+2 дн.', '+3 дн.'];
+      for (let offset = 0; offset < state.cycleLength; offset++) {
+        const dk = addDaysKey(todayKey, offset);
+        const ci = getCycleInfo(dk);
+        const btn = document.createElement('button');
+        btn.className = `cycle-day ${dk === selectedDateKey ? 'selected' : ''}`;
+        btn.innerHTML = `
+          <div class="cycle-day-top">${labels[offset]}</div>
+          <div class="cycle-day-tag"><span class="dot ${ci.type}"></span>${ci.short}</div>
+        `;
+        btn.addEventListener('click', () => {
+          selectedDateKey = dk;
+          renderAll();
+        });
+        strip.appendChild(btn);
+      }
+
+      const notice = document.getElementById('previewNotice');
+      if (selectedDateKey !== todayKey) {
+        notice.classList.add('show');
+        document.getElementById('previewNoticeText').textContent =
+          `Просмотр плана на ${formatDateHuman(parseDateKey(selectedDateKey))}`;
+      } else {
+        notice.classList.remove('show');
+      }
+    }
+
+    function renderTabsAndProgress() {
+      const mSteps = getStepsFor(selectedDateKey, 'morning').filter(s => !s.isInfoOnly);
+      const eSteps = getStepsFor(selectedDateKey, 'evening').filter(s => !s.isInfoOnly);
+      const mDone = getDoneIds(selectedDateKey, 'morning').filter(id => mSteps.some(s => s.id === id)).length;
+      const eDone = getDoneIds(selectedDateKey, 'evening').filter(id => eSteps.some(s => s.id === id)).length;
+
+      document.getElementById('countMorning').textContent = `${mDone}/${mSteps.length}`;
+      document.getElementById('countEvening').textContent = `${eDone}/${eSteps.length}`;
+
+      document.getElementById('tabMorning').classList.toggle('active', activePeriod === 'morning');
+      document.getElementById('tabEvening').classList.toggle('active', activePeriod === 'evening');
+
+      const total = mSteps.length + eSteps.length;
+      const done = mDone + eDone;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('progressLabel').textContent =
+        selectedDateKey === todayKey ? 'Прогресс на сегодня' : `Прогресс (${formatDateHuman(parseDateKey(selectedDateKey))})`;
+      document.getElementById('progressPct').textContent = `${pct}%`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+      document.getElementById('streakVal').textContent = calcStreak();
+    }
+
+    function renderSteps() {
+      const container = document.getElementById('stepsList');
+      container.innerHTML = '';
+      const steps = getStepsFor(selectedDateKey, activePeriod);
+      const doneIds = getDoneIds(selectedDateKey, activePeriod);
+
+      steps.forEach((step) => {
+        const isDone = doneIds.includes(step.id);
+        const card = document.createElement('article');
+        card.className = `step-card ${isDone ? 'done' : ''} ${step.accent ? 'accent-' + step.accent : ''}`;
+
+        const guard = getGuard(selectedDateKey, activePeriod, step.id);
+        const isLocked = !step.isInfoOnly && step.timers && step.timers.length > 0 && !isDone && !guard.started && guard.taps < 3;
+
+        const row = document.createElement('div');
+        row.className = 'step-row';
+
+        if (!step.isInfoOnly) {
+          const chk = document.createElement('button');
+          chk.className = `check-btn ${isDone ? 'checked' : ''} ${isLocked ? 'locked' : ''}`;
+          chk.setAttribute('aria-label', 'Отметить этап');
+          chk.innerHTML = isDone
+            ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+            : '';
+          chk.addEventListener('click', () => toggleStepCheck(selectedDateKey, activePeriod, step, card));
+          row.appendChild(chk);
+        }
+
+        const body = document.createElement('div');
+        body.className = 'step-body';
+
+        const meta = document.createElement('div');
+        meta.className = 'step-meta';
+        if (step.tag) {
+          const tg = document.createElement('span');
+          tg.className = 'step-tag';
+          tg.textContent = step.tag;
+          meta.appendChild(tg);
+        }
+        if (step.when) {
+          const wh = document.createElement('span');
+          wh.className = 'when-pill';
+          wh.textContent = `🕒 ${step.when}`;
+          meta.appendChild(wh);
+        }
+
+        const title = document.createElement('h3');
+        title.className = 'step-name';
+        title.textContent = step.name;
+
+        const desc = document.createElement('p');
+        desc.className = 'step-desc';
+        desc.textContent = step.desc;
+
+        body.appendChild(meta);
+        body.appendChild(title);
+        body.appendChild(desc);
+
+        if (step.timers && step.timers.length > 0) {
+          const tw = document.createElement('div');
+          tw.className = `timers-wrap ${step.timers.length > 1 ? 'dual' : ''}`;
+          step.timers.forEach((sec) => {
+            const tb = document.createElement('button');
+            const isRunningThis = activeTimer && activeTimer.stepId === step.id && activeTimer.totalSec >= sec;
+            tb.className = `timer-btn ${isRunningThis ? 'active-run' : ''}`;
+            tb.innerHTML = `⏱️ Таймер ${formatDuration(sec)}`;
+            tb.addEventListener('click', () => {
+              startTimer(selectedDateKey, activePeriod, step.id, step.name, sec);
+            });
+            tw.appendChild(tb);
+          });
+          body.appendChild(tw);
+        }
+
+        row.appendChild(body);
+        card.appendChild(row);
+        container.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      renderHero();
+      renderTabsAndProgress();
+      renderSteps();
+    }
+
+    // Tabs & Buttons
+    document.getElementById('tabMorning').addEventListener('click', () => {
+      activePeriod = 'morning';
+      renderAll();
+    });
+
+    document.getElementById('tabEvening').addEventListener('click', () => {
+      activePeriod = 'evening';
+      renderAll();
+    });
+
+    document.getElementById('backTodayBtn').addEventListener('click', () => {
+      selectedDateKey = todayKey;
+      renderAll();
+    });
+
+    // Settings & Editor Modal
+    const modal = document.getElementById('settingsModal');
+    let editingSection = 'morning';
+    let editingIndex = null;
+
+    function openSettings() {
+      renderSettingsUI();
+      renderEditorList();
+      modal.classList.add('open');
+    }
+
+    document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+
+    document.querySelectorAll('.modal-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.modal-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.mtab;
+        document.getElementById('mtabCycle').style.display = tab === 'cycle' ? 'block' : 'none';
+        document.getElementById('mtabEditor').style.display = tab === 'editor' ? 'block' : 'none';
+      });
+    });
+
+    function renderSettingsUI() {
+      document.getElementById('cycleLen4').classList.toggle('active', state.cycleLength === 4);
+      document.getElementById('cycleLen3').classList.toggle('active', state.cycleLength === 3);
+
+      const grid = document.getElementById('shiftDayGrid');
+      grid.innerHTML = '';
+      const defs = CYCLE_DEFS[state.cycleLength];
+      const curIdx = getCycleIndex(todayKey);
+      defs.forEach((d, idx) => {
+        const b = document.createElement('button');
+        b.className = `opt-btn ${idx === curIdx ? 'active' : ''}`;
+        b.textContent = `День ${idx + 1}: ${d.short}`;
+        b.addEventListener('click', () => {
+          state.startDate = addDaysKey(todayKey, -idx);
+          saveState();
+          renderSettingsUI();
+          renderAll();
+          showToast(`Сегодня установлен: День ${idx + 1} (${d.short})`);
+        });
+        grid.appendChild(b);
+      });
+
+      const daysRecorded = Object.keys(state.progress).length;
+      document.getElementById('memoryStats').innerHTML =
+        `• Дата старта цикла: <b>${state.startDate}</b><br>` +
+        `• Дней в памяти: <b>${daysRecorded}</b> • Текущая серия: <b>${calcStreak()} дн.</b><br>` +
+        `• Хранилище: <b>Локальная память устройства</b>`;
+    }
+
+    document.getElementById('cycleLen4').addEventListener('click', () => {
+      state.cycleLength = 4;
+      saveState();
+      renderSettingsUI();
+      renderAll();
+    });
+
+    document.getElementById('cycleLen3').addEventListener('click', () => {
+      state.cycleLength = 3;
+      saveState();
+      renderSettingsUI();
+      renderAll();
+    });
+
+    document.getElementById('resetTodayBtn').addEventListener('click', () => {
+      if (confirm('Сбросить все отметки за сегодня?')) {
+        delete state.progress[todayKey];
+        saveState();
+        renderAll();
+        renderSettingsUI();
+        showToast('Галочки за сегодня сброшены');
+      }
+    });
+
+    // Export / Import Backup
+    document.getElementById('exportBackupBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nitro-routine-backup-${todayKey}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Бэкап сохранён 💾');
+    });
+
+    document.getElementById('importBackupBtn').addEventListener('click', () => {
+      document.getElementById('importFileInput').click();
+    });
+
+    document.getElementById('importFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data.plan || !data.startDate) throw new Error('Invalid');
+          state = data;
+          saveState();
+          renderSettingsUI();
+          renderEditorList();
+          renderAll();
+          showToast('Бэкап успешно восстановлен ✅');
+        } catch (err) {
+          showToast('Ошибка: файл бэкапа повреждён');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Built-in Plan Editor
+    const secSelect = document.getElementById('editorSectionSelect');
+    secSelect.addEventListener('change', () => {
+      editingSection = secSelect.value;
+      document.getElementById('stepFormBox').style.display = 'none';
+      renderEditorList();
+    });
+
+    function renderEditorList() {
+      const list = state.plan[editingSection] || [];
+      const wrap = document.getElementById('editorStepsList');
+      wrap.innerHTML = '';
+      if (!list.length) {
+        wrap.innerHTML = '<div style="font-size:13px; color:var(--muted); padding:6px 0;">В этом разделе пока нет шагов.</div>';
+        return;
+      }
+      list.forEach((step, idx) => {
+        const row = document.createElement('div');
+        row.className = 'editor-item';
+        const tLabel = (step.timers && step.timers.length)
+          ? `⏱️ ${step.timers.map(formatDuration).join(', ')}`
+          : 'Без таймера';
+        row.innerHTML = `
+          <div style="min-width:0;">
+            <div class="editor-item-title">${step.name}</div>
+            <div class="editor-item-sub">${step.when || step.tag || ''} • ${tLabel}</div>
+          </div>
+          <div class="mini-actions">
+            <button class="mini-btn edit">Изм.</button>
+            <button class="mini-btn del">✕</button>
+          </div>
+        `;
+        row.querySelector('.edit').addEventListener('click', () => openStepForm(idx));
+        row.querySelector('.del').addEventListener('click', () => {
+          if (confirm(`Удалить «${step.name}»?`)) {
+            state.plan[editingSection].splice(idx, 1);
+            saveState();
+            renderEditorList();
+            renderAll();
+            showToast('Этап удалён');
+          }
+        });
+        wrap.appendChild(row);
+      });
+    }
+
+    function openStepForm(idx) {
+      editingIndex = idx;
+      const formBox = document.getElementById('stepFormBox');
+      formBox.style.display = 'block';
+      if (idx === null) {
+        document.getElementById('stepFormTitle').textContent = 'Новый этап / средство';
+        document.getElementById('fName').value = '';
+        document.getElementById('fTag').value = 'Этап • Новое средство';
+        document.getElementById('fWhen').value = '';
+        document.getElementById('fDesc').value = '';
+        document.getElementById('fTimers').value = '';
+      } else {
+        const st = state.plan[editingSection][idx];
+        document.getElementById('stepFormTitle').textContent = 'Редактировать этап';
+        document.getElementById('fName').value = st.name || '';
+        document.getElementById('fTag').value = st.tag || '';
+        document.getElementById('fWhen').value = st.when || '';
+        document.getElementById('fDesc').value = st.desc || '';
+        document.getElementById('fTimers').value = (st.timers || []).join(', ');
+      }
+      formBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    document.getElementById('addNewStepBtn').addEventListener('click', () => openStepForm(null));
+    document.getElementById('cancelStepBtn').addEventListener('click', () => {
+      document.getElementById('stepFormBox').style.display = 'none';
+    });
+
+    document.getElementById('saveStepBtn').addEventListener('click', () => {
+      const name = document.getElementById('fName').value.trim();
+      if (!name) {
+        showToast('Укажи название средства');
+        return;
+      }
+      const rawTimers = document.getElementById('fTimers').value
+        .split(',')
+        .map(v => parseInt(v.trim(), 10))
+        .filter(n => !isNaN(n) && n > 0);
+
+      const accent = editingSection === 'evening_bha' ? 'bha' : (editingSection === 'evening_retinal' ? 'retinal' : undefined);
+      const stepObj = {
+        id: editingIndex === null ? `custom_${Date.now()}` : state.plan[editingSection][editingIndex].id,
+        name,
+        tag: document.getElementById('fTag').value.trim() || 'Этап',
+        when: document.getElementById('fWhen').value.trim(),
+        desc: document.getElementById('fDesc').value.trim(),
+        timers: rawTimers,
+        ...(accent ? { accent } : {})
+      };
+
+      if (editingIndex === null) {
+        state.plan[editingSection].push(stepObj);
+      } else {
+        state.plan[editingSection][editingIndex] = stepObj;
+      }
+      saveState();
+      document.getElementById('stepFormBox').style.display = 'none';
+      renderEditorList();
+      renderAll();
+      showToast('План обновлён ✅');
+    });
+
+    document.getElementById('resetPlanDefaultBtn').addEventListener('click', () => {
+      if (confirm('Вернуть базовый план из 5 средств? Твои отметки и серия сохранятся.')) {
+        state.plan = createDefaultPlan();
+        saveState();
+        renderEditorList();
+        renderAll();
+        showToast('Базовый план восстановлен');
+      }
+    });
+
+    // PWA Install Prompt & Service Worker
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.add('show');
+    });
+
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBanner').classList.remove('show');
+    });
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Boot
+    renderHeaderClock();
+    renderAll();
+    setInterval(renderHeaderClock, 1000);
+    setInterval(tickTimer, 250);
+  </script>
+</body>
+</html>
